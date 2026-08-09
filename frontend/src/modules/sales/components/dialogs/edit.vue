@@ -62,7 +62,7 @@ import confirmDialog from '@/services/dialog/confirm';
 import { ensurePermission } from '@/services/permission';
 
 const props = defineProps<{
-  sale_uid: string;
+  uid: string;
 }>();
 
 const emit = defineEmits<{ submitted: [] }>();
@@ -87,7 +87,7 @@ const formRules = reactive<Record<keyof SaleUpdateBody, FormItemRule | FormItemR
 });
 
 const formData = ref<SaleUpdateBody>({
-  uid: props.sale_uid,
+  uid: props.uid,
   name: '',
   project_uid: null,
   client_uid: null,
@@ -146,7 +146,7 @@ const open = async () => {
   try {
     loadingContainer.value.push('loading');
     const [saleRes, projectsRes, clientsRes] = await Promise.all([
-      SaleApi.get(props.sale_uid),
+      SaleApi.get(props.uid),
       ProjectApi.getAll(),
       ClientApi.getAll()
     ]);

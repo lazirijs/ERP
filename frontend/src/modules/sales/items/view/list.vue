@@ -30,7 +30,7 @@
         <div class="flex-1 min-h-0 min-w-0">
             <sale-items-datagrid-app ref="dataGridRef" :view="props.view" @row-click="onRowClick" />
         </div>
-        <batch-add-dialog-app ref="batchAddDialogRef" :sale_uid="props.view?.type == 'sale' ? props.view.data.uid : ''" @submitted="itemsUpdated" />
+        <batch-add-dialog-app ref="batchAddDialogRef" :sale_uid="props.view?.type == 'sale' ? props.view.data?.uid : ''" @submitted="itemsUpdated" />
         <item-edit-dialog-app ref="itemEditDialogRef" @submitted="itemsUpdated" />
     </component>
 </template>
@@ -80,7 +80,7 @@ const toggleFilterRowVisibility = () => {
 const onRowClick = (event: { data: SaleItem }) => {
     if (props.view?.type == 'sale') {
         // A completed sale is frozen: its cost of goods is committed, so items can't be edited.
-        if (props.view.data.status == 1) return ElMessage.info(t('saleCompletedItemsLocked'));
+        if (props.view.data?.status == 1) return ElMessage.info(t('saleCompletedItemsLocked'));
         itemEditDialogRef?.value?.open(event.data);
     }
     else router.push({ name: 'sales-detail', params: { uid: event.data.sale.uid } })
