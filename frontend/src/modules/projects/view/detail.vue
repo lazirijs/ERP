@@ -1,5 +1,5 @@
 <template>
-  <detail-app ref="detailAppRef" :config="detailConfig" @edit="editDialogRef?.open()">    
+  <detail-app ref="detailAppRef" :config="detailConfig" @edit="editDialogRef?.open()">
     <template #tab-transactions>
       <transaction-list-app :view="{ type: 'project', data: detailAppRef?.formData }" @updated="detailAppRef?.load()" />
     </template>
@@ -18,6 +18,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { t } from '@/translate';
+import formatter from '@/services/formatter';
 import DetailApp from '@/layouts/shared/detail.vue';
 
 import ProjectApi from '@/modules/projects/api';
@@ -26,10 +27,8 @@ import type { Project } from '@/modules/projects/type';
 import EditDialogApp from '@/modules/projects/components/dialogs/edit.vue';
 
 import SalesListApp from '@/modules/sales/view/list.vue';
-import DocumentsTab from '@/modules/projects/components/documents-tab.vue';
 import TransactionListApp from '@/modules/transactions/view/list.vue';
-
-import formatter from '@/services/formatter';
+import DocumentsTab from '@/modules/projects/components/documents-tab.vue';
 
 const detailAppRef = ref<InstanceType<typeof DetailApp>>();
 const editDialogRef = ref<InstanceType<typeof EditDialogApp>>();

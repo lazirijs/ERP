@@ -14,14 +14,16 @@
 
 <script setup lang="ts">
 import { ref } from 'vue';
+import { t } from '@/translate';
+import formatter from '@/services/formatter';
+import DetailApp from '@/layouts/shared/detail.vue';
+
 import ClientApi from '@/modules/clients/api';
 import type { Client } from '@/modules/clients/type';
+
 import SalesListApp from '@/modules/sales/view/list.vue';
 import EditDialogApp from '@/modules/clients/components/dialogs/edit.vue';
 import ProjectsListApp from '@/modules/projects/view/list.vue';
-import DetailApp from '@/layouts/shared/detail.vue';
-import formatter from '@/services/formatter';
-import { t } from '@/translate';
 
 const detailAppRef = ref<InstanceType<typeof DetailApp>>();
 const editDialogRef = ref<InstanceType<typeof EditDialogApp>>();
