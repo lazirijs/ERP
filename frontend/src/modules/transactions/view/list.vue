@@ -30,6 +30,7 @@
         <div class="flex-1 min-h-0 min-w-0">
             <data-grid-app
                 ref="dataGridRef"
+                :row-click="false"
                 :config="dataGridConfig()"
             />
         </div>
@@ -99,7 +100,7 @@ const dataGridConfig = () => ({
             if (props.view) {
                 const filter: DevExtremeDataGridRemoteQueryFilter = {
                     field: props.view.type + ".name",
-                    values: [props.view.data.uid],
+                    values: [props.view.data?.uid],
                     operation: '='
                 }
                 query.filters = [...(query.filters || []), filter];
