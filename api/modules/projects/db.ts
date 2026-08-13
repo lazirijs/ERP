@@ -2,10 +2,26 @@ import Schema from './schema'
 import database from '../../database'
 import storage from '../../storage'
 import Responses from '../../utils/response';
+import dbService from '../../database/shared'
 import type { SuccessServiceResponse } from '../../utils/response/type';
 import type { DataGridResponse } from '../../utils/devextreme/datagrid/type';
-import { buildDataGridSQLiteConditions } from '../../utils/devextreme/datagrid/service';
 import type { ProjectType, ProjectCreateBodyType, ProjectUpdateBodyType, ProjectGetAllQueryType } from './type';
+
+const query = {
+    select: `
+        SELECT
+            p.*,
+            json_object('uid', c.uid, 'name', c.name, 'created_at', c.created_at) AS client,
+            CASE WHEN p.region_uid IS NOT NULL THEN json_object('uid', r.uid, 'name', r.name, 'created_at', r.created_at) END AS region,
+            CASE WHEN p.category_uid IS NOT NULL THEN json_object('uid', cat.uid, 'parent_uid', cat.parent_uid, 'name', cat.name, 'created_at', cat.created_at) END AS category
+    `,
+    from: `
+        FROM projects p
+            LEFT JOIN clients c ON p.client_uid = c.uid
+            LEFT JOIN regions r ON p.region_uid = r.uid
+            LEFT JOIN categories cat ON p.category_uid = cat.uid
+    `
+}
 
 export default {
     async create(inputs: ProjectCreateBodyType): Promise<SuccessServiceResponse<undefined>> {
@@ -23,15 +39,8 @@ export default {
     async getByUid(uid: ProjectType["uid"]): Promise<SuccessServiceResponse<ProjectType>> {
         try {
             const result = await database.prepare(`
-                SELECT 
-                    p.*,
-                    json_object('uid', c.uid, 'name', c.name, 'created_at', c.created_at) AS client,
-                    CASE WHEN p.region_uid IS NOT NULL THEN json_object('uid', r.uid, 'name', r.name, 'created_at', r.created_at) END AS region,
-                    CASE WHEN p.category_uid IS NOT NULL THEN json_object('uid', cat.uid, 'parent_uid', cat.parent_uid, 'name', cat.name, 'created_at', cat.created_at) END AS category
-                FROM projects p
-                LEFT JOIN clients c ON p.client_uid = c.uid
-                LEFT JOIN regions r ON p.region_uid = r.uid
-                LEFT JOIN categories cat ON p.category_uid = cat.uid
+                ${ query.select }
+                ${ query.from }
                 WHERE p.uid = ?
             `).bind(uid).first();
             if (!result) throw Responses.service.handler.error("Project not found", 404);
@@ -46,34 +55,10 @@ export default {
     },
     
     async getAll(inputs: ProjectGetAllQueryType): Promise<SuccessServiceResponse<DataGridResponse<ProjectType>>> {
-        try {
-            const tableName = "projects";
-            let limit = "LIMIT " + inputs.take;
-            let offset = "OFFSET " + inputs.skip;
-
-            // console.log(inputs);
-
-            const waitList = Object.keys(Schema.data.value.properties);
-            
-            const from = `
-                FROM ${ tableName } p
-                LEFT JOIN clients c ON p.client_uid = c.uid
-                LEFT JOIN regions r ON p.region_uid = r.uid
-                LEFT JOIN categories cat ON p.category_uid = cat.uid
-            `;
-
-            const query: string[] = [`
-                SELECT
-                    p.*,
-                    json_object('uid', c.uid, 'name', c.name, 'created_at', c.created_at) AS client,
-                    CASE WHEN p.region_uid IS NOT NULL THEN json_object('uid', r.uid, 'name', r.name, 'created_at', r.created_at) END AS region,
-                    CASE WHEN p.category_uid IS NOT NULL THEN json_object('uid', cat.uid, 'parent_uid', cat.parent_uid, 'name', cat.name, 'created_at', cat.created_at) END AS category
-                ${ from }
-            `];
-            let orderBy: string = "";
-            let result;
-
-            const { conditions, binds } = buildDataGridSQLiteConditions({
+        const result = await dbService.getAll<ProjectType>({
+            inputs,
+            ...query,
+            buildConditions: {
                 searchText: inputs.searchText,
                 filters: inputs.filters,
                 columns: {
@@ -89,57 +74,19 @@ export default {
                     created_at: { searchText: 'p.created_at', values: 'p.created_at' }
                 },
                 excludeColumnsFromSearchText: [...(inputs.excludeColumnsFromSearchText || []), 'status']
-            });
-
-            if (inputs.client_uid) {
-                conditions.push(conditions.length ? "AND" : "WHERE", "p.client_uid = ?");
-                binds.push(inputs.client_uid);
             }
-
-            query.push(...conditions);
-
-            if (inputs.sort?.length) {
-                const { selector, desc } = inputs.sort[0]!;
-                if(!waitList.includes(selector)) throw Responses.service.handler.error("Invalid sort field: " + selector, 400);
-                orderBy = `ORDER BY p.${ selector } ${ desc ? "DESC" : "ASC" }`;
-                query.push(orderBy);
-            }
-
-            query.push(limit);
-            query.push(offset);
-
-            const prepare = database.prepare(query.join(" "));
-            result = binds.length ? await prepare.bind(...binds).run() : await prepare.run();
-
-            // parse result
-            result.results = result.results.map((project: any) => {
-                return {
-                    ...project,
-                    client: JSON.parse(project.client),
-                    region: JSON.parse(project.region),
-                    category: JSON.parse(project.category)
-                };
-            });
-
-            let countResult = { count: -1 };
-            if(inputs.requireTotalCount) {
-                const countQuery = ["SELECT COUNT(*) as count", from, ...conditions].join(" ");
-                const prepareCount = database.prepare(countQuery);
-                countResult = binds.length ? await prepareCount.bind(...binds).first() as { count: number } : await prepareCount.first() as { count: number };
-            }
-
-            // console.log(countResult);
-
-            return Responses.service.handler.success({
-                data: result.results as ProjectType[],
-                totalCount: countResult.count,
-                summary: {},
-                groupCount: -1
-            } as DataGridResponse<ProjectType>)
-        } catch (error) {
-            if(Responses.schema.data.check(error)) throw error;
-            throw Responses.service.handler.error(error);
-        }
+        });
+        
+        result.detail.data = result.detail.data.map((project: any) => {
+            return {
+                ...project,
+                client: JSON.parse(project.client),
+                region: JSON.parse(project.region),
+                category: JSON.parse(project.category)
+            };
+        });
+        
+        return result;
     },
 
     async update(inputs: ProjectUpdateBodyType): Promise<SuccessServiceResponse<undefined>> {
