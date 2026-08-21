@@ -5,22 +5,18 @@ import Responses from '../../utils/response';
 import dbService from '../../database/shared'
 import type { SuccessServiceResponse } from '../../utils/response/type';
 import type { DataGridResponse } from '../../utils/devextreme/datagrid/type';
-import type { ProjectType, ProjectCreateBodyType, ProjectUpdateBodyType, ProjectGetAllQueryType } from './type';
+import type { ProjectType, ProjectCreateBodyType, ProjectUpdateBodyType, ProjectGetAllQueryType, ProjectRowType } from './type';
 
 const query = {
-    select: `
-        SELECT
-            p.*,
-            json_object('uid', c.uid, 'name', c.name, 'created_at', c.created_at) AS client,
-            CASE WHEN p.region_uid IS NOT NULL THEN json_object('uid', r.uid, 'name', r.name, 'created_at', r.created_at) END AS region,
-            CASE WHEN p.category_uid IS NOT NULL THEN json_object('uid', cat.uid, 'parent_uid', cat.parent_uid, 'name', cat.name, 'created_at', cat.created_at) END AS category
-    `,
-    from: `
-        FROM projects p
-            LEFT JOIN clients c ON p.client_uid = c.uid
-            LEFT JOIN regions r ON p.region_uid = r.uid
-            LEFT JOIN categories cat ON p.category_uid = cat.uid
-    `
+    select: '*',
+    from: {
+        table: 'projects',
+        alias: 'p',
+        joins: [{
+            table: 'LEFT JOIN clients c ON p.client_uid = c.uid',
+            column: "json_object('uid', c.uid, 'name', c.name, 'created_at', c.created_at) AS client"
+        }]
+    },
 }
 
 export default {
@@ -39,14 +35,15 @@ export default {
     async getByUid(uid: ProjectType["uid"]): Promise<SuccessServiceResponse<ProjectType>> {
         try {
             const result = await database.prepare(`
-                ${ query.select }
-                ${ query.from }
-                WHERE p.uid = ?
+                SELECT ${ Array.isArray(query.select) ? query.select.join(", ") : query.select }
+                FROM ${ query.from.table } ${ query.from.alias }
+                ${ query.from.joins }
+                WHERE ${ query.from.alias }.uid = ?
             `).bind(uid).first();
             if (!result) throw Responses.service.handler.error("Project not found", 404);
             result.client = JSON.parse(result.client as string);
-            result.region = JSON.parse(result.region as string);
-            result.category = JSON.parse(result.category as string);
+            // result.region = JSON.parse(result.region as string);
+            // result.category = JSON.parse(result.category as string);
             return Responses.service.handler.success(result as ProjectType);
         } catch (error) {
             if(Responses.schema.data.check(error)) throw error;
@@ -54,40 +51,21 @@ export default {
         }
     },
     
-    async getAll(inputs: ProjectGetAllQueryType): Promise<SuccessServiceResponse<DataGridResponse<ProjectType>>> {
-        const result = await dbService.getAll<ProjectType>({
-            inputs,
-            ...query,
-            buildConditions: {
-                searchText: inputs.searchText,
-                filters: inputs.filters,
-                columns: {
-                    name: { searchText: 'p.name', values: 'p.name' },
-                    'client.name': { searchText: 'c.name', values: 'p.client_uid' },
-                    // 'region.name': { searchText: 'r.name', values: 'p.region_uid' },
-                    // 'category.name': { searchText: 'cat.name', values: 'p.category_uid' },
-                    status: { searchText: 'p.status', values: 'p.status' },
-                    offer: { searchText: 'p.offer', values: 'p.offer' },
-                    total_amount_expensed: { searchText: 'p.total_amount_expensed', values: 'p.total_amount_expensed' },
-                    total_amount_received: { searchText: 'p.total_amount_received', values: 'p.total_amount_received' },
-                    total_amount_sold: { searchText: 'p.total_amount_sold', values: 'p.total_amount_sold' },
-                    created_at: { searchText: 'p.created_at', values: 'p.created_at' }
-                },
-                excludeColumnsFromSearchText: [...(inputs.excludeColumnsFromSearchText || []), 'status']
-            }
-        });
-        
-        result.detail.data = result.detail.data.map((project: any) => {
-            return {
-                ...project,
-                client: JSON.parse(project.client),
-                region: JSON.parse(project.region),
-                category: JSON.parse(project.category)
-            };
-        });
-        
-        return result;
-    },
+    getAll: async (inputs: ProjectGetAllQueryType): Promise<SuccessServiceResponse<DataGridResponse<ProjectType | ProjectRowType>>> => await dbService.getAll<ProjectType | ProjectRowType>({
+        inputs,
+        ...query,
+        columns: [
+            'name', 'status', 'offer',
+            'total_amount_expensed',
+            'total_amount_received',
+            'total_amount_sold',
+            'created_at'
+        ],
+        columnsJoin: {
+            'client.name': { searchText: 'c.name', values: 'p.client_uid' }
+        },
+        excludeColumnsFromSearchText: [...(inputs.excludeColumnsFromSearchText ?? []),'status']
+    }),
 
     async update(inputs: ProjectUpdateBodyType): Promise<SuccessServiceResponse<undefined>> {
         try {
