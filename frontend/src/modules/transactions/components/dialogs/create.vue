@@ -87,6 +87,7 @@ import confirmDialog from '@/services/dialog/confirm';
 import transactionsCons from '../../constant';
 import type { Purchase } from '@/modules/purchases/type';
 import { ensurePermission } from '@/services/permission';
+import type { DevExtremeDataGridRemoteQuery } from '@/components/devextreme/datagrid/type';
 
 const emit = defineEmits<{ submitted: [] }>();
 
@@ -241,13 +242,13 @@ const open = async () => {
         formData.value.account_uid = props.config?.account.uid;
         accounts.value = [props.config?.account];
       }
-      const reqs: (() => Promise<any>)[] = [];
+      const reqs: ((query?: DevExtremeDataGridRemoteQuery) => Promise<any>)[] = [];
       if (!sales.value.length && !props.config?.project) reqs[0] = SaleApi.getAll;
       if (!projects.value.length) reqs[1] = ProjectApi.getAll;
       if (!employees.value.length) reqs[2] = EmployeeApi.getAll;
       if (!accounts.value.length) reqs[3] = AccountApi.getAll;
       if (!purchases.value.length) reqs[4] = PurchaseApi.getAll;
-      const res = await Promise.all(reqs.map(fn => fn()));
+      const res = await Promise.all(reqs.map(fn => fn({ getRow: true })));
       if (reqs[0]) sales.value = res[0].detail.data;
       if (reqs[1]) projects.value = res[1].detail.data;
       if (reqs[2]) employees.value = res[2].detail.data;
