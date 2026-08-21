@@ -97,7 +97,7 @@ const dataGridConfig = ref<DataGridPropsConfig>({
     },
     headerFilter: { visible: true },
     columns: [
-        { dataField: 'client.name', caption: t('client'), allowSorting: false,
+        { dataField: 'client.name', caption: t('client'), allowHeaderFiltering: false,
             headerFilter: {
                 dataSource: devExtremeCustomStore.lookup({
                     key: 'value',

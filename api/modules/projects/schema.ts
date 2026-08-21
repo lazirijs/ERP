@@ -37,6 +37,13 @@ const project = t.Object({
     created_at: t.String({ format: "date-time" })
 });
 
+const projectRow = t.Object({
+    ...project.properties,
+    client: t.Nullable(t.String()),
+    region: t.Nullable(t.String()),
+    category: t.Nullable(t.String())
+});
+
 const getParams = t.Object({
     uid: project.properties.uid
 });
@@ -61,7 +68,8 @@ const documentKeyBody = t.Object({
 
 export default { 
     data: {
-        value: project
+        value: project,
+        row: projectRow
     },
     create: {
         validation: {
