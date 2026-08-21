@@ -17,6 +17,7 @@ export type DevExtremeDataGridRemoteQuery<T = {}> = {
   take?: number;
   filters?: DevExtremeDataGridRemoteQueryFilter[];
   excludeColumnsFromSearchText?: string[];
+  getRow?: boolean;
 } & T;
 
 export interface DevExtremeDataGridRemoteDataFormat<T> {

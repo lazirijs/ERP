@@ -36,7 +36,8 @@ const dataGridQuery = t.Object({
             t.Literal("<="),
             t.Literal(">="),
         ]))
-    })))
+    }))),
+    getRow: t.Optional(t.Boolean({ default: false }))
 });
 
 const dataGridResponse = t.Object({
