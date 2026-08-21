@@ -1,7 +1,7 @@
 import { ElMessageBox } from 'element-plus';
 import { t } from '@/translate';
 
-interface Option {
+export interface ConfirmDialogParams {
     title: string;
     message: string;
     confirmButtonText: string;
@@ -12,7 +12,7 @@ interface Option {
 
 // type ConfirmParams = { type: keyof OptionType; } | { option: Option; }
 
-export default async (params: Option) => {
+export default async (params: ConfirmDialogParams) => {
     return await ElMessageBox.confirm(
         t(params.message),
         t(params.title),
