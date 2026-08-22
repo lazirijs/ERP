@@ -21,24 +21,16 @@
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
-import confirmDialog, { type ConfirmDialogParams } from '@/services/dialog/confirm';
-import type { FormInstance, FormItemRule } from 'element-plus'
-import type { ApiResponse } from '@/api/type';
+import confirmDialog from '@/services/dialog/confirm';
+import type { FormInstance } from 'element-plus'
+import type { DialogType } from './type';
 
 const emit = defineEmits<{
     submitted: [payload: any]
 }>();
 
 const props = defineProps<{
-    config: {
-        form: {
-            rules: Record<string, FormItemRule | FormItemRule[]>
-            data: Record<string, any>
-        }
-        load?: () => Promise<void>
-        confirmDialog: ConfirmDialogParams
-        submit: (data: any) => Promise<ApiResponse<any>>
-    }
+    config: DialogType<any>
 }>();
 
 const { t } = useI18n();
@@ -63,7 +55,14 @@ const submit = async (formEl: FormInstance | undefined = formRef.value) => {
   if (!formEl) return;
   await formEl.validate(async (valid, fields) => {
     if (valid) {
-      await confirmDialog(props.config.confirmDialog);
+      await confirmDialog(props.config.confirmDialog || {
+        message: 'areYouSureYouWantToSave?',
+        title: 'save',
+        confirmButtonText: 'save',
+        confirmButtonType: 'primary',
+        cancelButtonText: 'cancel',
+        type: 'info'
+      });
       try {
         loadingContainer.value.push('submit');
         const response = await props.config.submit(props.config.form.data);
