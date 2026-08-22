@@ -6,6 +6,7 @@ export type DialogType<T> = {
         data: T, 
         rules: Record<keyof T, FormItemRule | FormItemRule[]> 
     }, 
-    confirmDialog: ConfirmDialogParams, 
+    load?: () => Promise<void>
+    confirmDialog?: ConfirmDialogParams, 
     submit: (data: any) => Promise<any> 
 }
