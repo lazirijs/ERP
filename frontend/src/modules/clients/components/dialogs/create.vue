@@ -42,14 +42,6 @@ const configDialog = ref<DialogType<ClientCreateBody>>({
       address: { min: 3, max: 100, message: t('lengthShouldBe3To100'), trigger: 'submit' }
     }
   },
-  confirmDialog: {
-    message: 'areYouSureYouWantToCreateThisClient?',
-    title: 'createClient',
-    confirmButtonText: 'create',
-    confirmButtonType: 'primary',
-    cancelButtonText: 'cancel',
-    type: 'info'
-  },
   submit: ClientApi.create
 });
 
