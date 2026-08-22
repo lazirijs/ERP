@@ -23,14 +23,14 @@ import { useI18n } from 'vue-i18n';
 import { ElMessage } from 'element-plus';
 import confirmDialog from '@/services/dialog/confirm';
 import type { FormInstance } from 'element-plus'
-import type { DialogType } from './type';
+import type { ConfigDialogType } from './type';
 
 const emit = defineEmits<{
     submitted: [payload: any]
 }>();
 
 const props = defineProps<{
-    config: DialogType<any>
+    config: ConfigDialogType<any>
 }>();
 
 const { t } = useI18n();

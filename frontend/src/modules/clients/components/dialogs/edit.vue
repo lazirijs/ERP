@@ -19,7 +19,7 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import DialogApp, { type DialogType } from '@/layouts/shared/dialog';
+import DialogApp, { type ConfigDialogType } from '@/layouts/shared/dialog';
 
 import ClientApi from '@/modules/clients/api';
 import type { ClientUpdateBody } from '@/modules/clients/type';
@@ -34,7 +34,7 @@ const { t } = useI18n();
 
 const dialogRef = ref<InstanceType<typeof DialogApp>>();
 
-const configDialog = ref<DialogType<ClientUpdateBody>>({
+const configDialog = ref<ConfigDialogType<ClientUpdateBody>>({
   form: {
     data: { uid: props.uid, name: '', contact: '', address: '' },
     rules: {
