@@ -3,8 +3,8 @@ import DataGridSchema from "../../utils/devextreme/datagrid/schema";
 
 const createBody = t.Object({
     name: t.String({ minLength: 1, maxLength: 50 }),
-    contact: t.Optional(t.Union([ t.Literal(""), t.String({ minLength: 3, maxLength: 255 }) ])),
-    address: t.Optional(t.Union([ t.Literal(""), t.String({ minLength: 3, maxLength: 255 }) ]))
+    contact: t.Optional(t.Union([ t.Null(), t.Literal(""), t.String({ minLength: 3, maxLength: 255 }) ])),
+    address: t.Optional(t.Union([ t.Null(), t.Literal(""), t.String({ minLength: 3, maxLength: 255 }) ]))
 });
 
 const client = t.Object({
