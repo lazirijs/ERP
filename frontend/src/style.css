@@ -21,7 +21,7 @@
 
 @utility badge-app {
   @apply w-full min-w-fit inline-block text-xs font-medium text-center rounded-md p-2;
-  border: .1px solid rgba(0, 0, 0, 0.1);
+  border: .1px solid rgba(0, 0, 0, 0.1) !important;
 }
 
 @layer base {
@@ -90,4 +90,3 @@
 .avatar-preview {
   @apply size-15 rounded-full object-cover;
 }
-
