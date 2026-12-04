@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue';
+import { ref } from 'vue';
 import type { DataGridAppRef } from '@/components/devextreme/datagrid/type';
 import type { ConfigListType } from './type';
 

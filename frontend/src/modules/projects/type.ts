@@ -1,5 +1,4 @@
 import type { Category } from "@/modules/projects/categories/type";
-import type { Region } from "@/modules/clients/regions/type";
 import { status } from "@/modules/projects/constant";
 
 export interface Project extends ProjectCreateBody {
@@ -9,7 +8,6 @@ export interface Project extends ProjectCreateBody {
     name: string;
     created_at: string;
   };
-  region: Region;
   category: Category;
   created_at: string;
   total_amount_received: number;
