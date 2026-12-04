@@ -9,22 +9,6 @@
         </div>
 
         <div class="flex items-center gap-4">
-            
-            <el-button-group v-if="$route.meta.auth == 'required'" direction="horizontal" class="min-w-fit">
-                <el-button @click="chatbotDialogRef?.open()" text>
-                    <el-icon>
-                        <el-icon-service />
-                    </el-icon>
-                    <small class="absolute -top-1.5 right-1 bg-yellow-500 text-white px-1 rounded mr-0.5">BETA</small>
-                </el-button>
-                <!-- <el-button>
-                    <el-icon>
-                        <el-icon-bell />
-                    </el-icon>
-                </el-button> -->
-            </el-button-group>
-
-
             <el-dropdown>
                 <el-button type="info" link class="outline-none!" :class="{ 'uppercase': $appStore().isMobile }">
                     {{ $appStore().isMobile ? languages[$i18n.locale as LanguagesCode]?.code : languages[$i18n.locale as LanguagesCode]?.label }}
@@ -74,7 +58,6 @@
             </el-dropdown>
 
             <profile-dialog-app ref="profileDialogRef" />
-            <chatbot-dialog-app v-if="$authStore().isAuthed" ref="chatbotDialogRef" />
         </div>
         
     </header>
@@ -89,7 +72,6 @@ import AuthApi from '@/modules/auth/api';
 import { ElLoading, ElMessage } from 'element-plus';
 import { useI18n } from 'vue-i18n';
 import ProfileDialogApp from '@/layouts/header/components/dialogs/profile.vue';
-import ChatbotDialogApp from '@/modules/ai/components/dialogs/chatbot.vue';
 import confirmDialog from '@/services/dialog/confirm';
 
 const { t } = useI18n();
@@ -106,7 +88,6 @@ const authStore = AuthStore();
 const authApi = new AuthApi();
 
 const profileDialogRef = ref<InstanceType<typeof ProfileDialogApp>>();
-const chatbotDialogRef = ref<InstanceType<typeof ChatbotDialogApp>>();
 
 const toggleCollapse = () => {
   emit('toggle-collapse', !props.isCollapsed);
