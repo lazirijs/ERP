@@ -1,4 +1,3 @@
-import Schema from './schema'
 import database from '../../database'
 import storage from '../../storage'
 import Responses from '../../utils/response';
@@ -16,7 +15,7 @@ const query = {
             table: 'LEFT JOIN clients c ON p.client_uid = c.uid',
             column: "json_object('uid', c.uid, 'name', c.name, 'created_at', c.created_at) AS client"
         }]
-    },
+    }
 }
 
 export default {
@@ -35,15 +34,16 @@ export default {
     async getByUid(uid: ProjectType["uid"]): Promise<SuccessServiceResponse<ProjectType>> {
         try {
             const result = await database.prepare(`
-                SELECT ${ Array.isArray(query.select) ? query.select.join(", ") : query.select }
+                SELECT 
+                    ${ query.from.alias }.${ query.select }
+                    ${ query.from.joins?.length ? (", " + query.from.joins.map(join => join.column).join(", ")) : "" }
                 FROM ${ query.from.table } ${ query.from.alias }
-                ${ query.from.joins }
-                WHERE ${ query.from.alias }.uid = ?
+                    ${ query.from.joins?.map(join => join.table).join(" ") }
+                WHERE
+                    ${ query.from.alias }.uid = ?
             `).bind(uid).first();
             if (!result) throw Responses.service.handler.error("Project not found", 404);
             result.client = JSON.parse(result.client as string);
-            // result.region = JSON.parse(result.region as string);
-            // result.category = JSON.parse(result.category as string);
             return Responses.service.handler.success(result as ProjectType);
         } catch (error) {
             if(Responses.schema.data.check(error)) throw error;
