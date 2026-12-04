@@ -14,7 +14,7 @@
                         <el-icon-refresh />
                     </el-icon>
                 </el-button>
-                <el-button @click="toggleFilterRowVisibility()" class="w-8 m-0!">
+                <el-button @click="toggleFilterRowVisibility()" :type="isFilterRowVisible ? 'primary' : 'default'" class="w-8 m-0!">
                     <el-icon>
                         <el-icon-filter />
                     </el-icon>
@@ -38,7 +38,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import type { DataGridAppRef } from '@/components/devextreme/datagrid/type';
 import type { ConfigListType } from './type';
 
@@ -59,8 +59,11 @@ const onSearchChange = (value: string) => {
     setTimeout(() => value === search.value && dataGridRef.value?.instance?.searchByText(value), 500);
 };
 
+const isFilterRowVisible = ref<boolean>(false);
+
 const toggleFilterRowVisibility = () => {
     dataGridRef.value?.instance?.option('filterRow.visible', !dataGridRef.value?.instance?.option('filterRow.visible'));
+    isFilterRowVisible.value = !isFilterRowVisible.value;
 };
 
 defineExpose({
